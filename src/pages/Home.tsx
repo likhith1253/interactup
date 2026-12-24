@@ -21,7 +21,12 @@ export function Home() {
       let i = 0; while (i < mid.length - 2 && y > mid[i + 1]) i++;
       const raw = Math.min(1, Math.max(0, (y - mid[i]) / (mid[i + 1] - mid[i]))), f = raw * raw * (3 - 2 * raw);
       const p = (i + f) / (mid.length - 1);
-      world?.setClimb(p);
+      world?.setClimb(p); root.current!.style.setProperty('--p', p.toFixed(4));
+      // A panel fades before it can slide under the header. Panels taller than the screen are left alone.
+      for (const e of root.current!.querySelectorAll<HTMLElement>('.panel, .hero > div')) {
+        const r = e.getBoundingClientRect();
+        e.style.opacity = r.height > innerHeight - 90 ? '' : String(Math.min(1, Math.max(0, 1 - (100 - r.top) / 60)));
+      }
       const g = gauge.current; if (!g) return;
       g.style.setProperty('--p', String(p));
       const left = Math.max(0, DEPTH * (1 - p * 1.18));

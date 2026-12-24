@@ -38,6 +38,13 @@ test('a take started before the 3D has loaded still finishes', async ({ page }) 
   await page.getByRole('button', { name: 'Finish now' }).click(); await expect(page.locator('.score strong')).toBeVisible();
 });
 
+test('the topic holds still while the voice moves', async ({ page }) => {
+  await page.goto('/#/speak'); await ready(page); await page.getByRole('button', { name: /sample/i }).click();
+  await expect(page.locator('.said')).not.toBeEmpty({ timeout: 40_000 }); const seen = new Set<string>();
+  for (let i = 0; i < 12; i++) { const r = await page.locator('.topic h1').boundingBox(); seen.add([r!.x, r!.y, r!.width, r!.height].map(Math.round).join()); await page.waitForTimeout(150); }
+  expect(seen.size).toBe(1);
+});
+
 test('a blocked microphone explains itself and leaves a way on', async ({ page }) => {
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
   await page.goto('/#/speak'); await page.getByRole('button', { name: 'Start speaking' }).click();
@@ -51,6 +58,13 @@ test('three answers bring three groups, with working links @phone', async ({ pag
   await expect(page.locator('.matches a').first()).toHaveAttribute('href', /^https:\/\/forms\.gle\//);
   await page.getByRole('button', { name: 'See all thirteen' }).click(); await expect(page.locator('.list li')).toHaveCount(13);
   await page.getByRole('button', { name: 'Building and startups' }).click(); await expect(page.locator('.list li')).toHaveCount(2);
+});
+
+test('a new step opens at its top', async ({ page }) => {
+  await page.goto('/#/circles');
+  for (const n of ['Undergraduate', 'Nerve on a stage', 'Every week']) await page.getByRole('button', { name: n }).click();
+  await page.locator('.panel').evaluate((e) => { e.scrollTop = 1e6; }); await page.getByRole('button', { name: 'See all thirteen' }).click();
+  await expect(page.locator('.list li')).toHaveCount(13); expect(await page.locator('.panel').evaluate((e) => e.scrollTop)).toBe(0);
 });
 
 test('a kite can be picked out of the sky', async ({ page }) => {

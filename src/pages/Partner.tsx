@@ -28,7 +28,7 @@ export function Partner() {
 
   return (
     <div className="dock">
-      <div className="panel" data-ui>
+      <div className="panel" data-ui key={ready ? 'brief' : 'form'}>{/* a new step starts at its top */}
         {ready ? (
           <>
             <h1 ref={head} tabIndex={-1}>Your brief is ready to send.</h1>

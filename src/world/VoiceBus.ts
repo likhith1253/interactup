@@ -11,7 +11,7 @@ export class VoiceBus {
   level = 0;
 
   tick(dt: number) {
-    this.smooth += (this.level - this.smooth) * Math.min(1, dt * (this.level > this.smooth ? 22 : 7));
+    this.smooth += (this.level - this.smooth) * Math.min(1, dt * (this.level > this.smooth ? 9 : 3));
     this.acc += Math.min(dt, 0.25);
     while (this.acc >= 1 / RATE) {
       this.acc -= 1 / RATE;

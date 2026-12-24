@@ -30,7 +30,7 @@ export function Circles() {
 
   return (
     <div className="dock">
-      <div className="panel" data-ui>
+      <div className="panel" data-ui key={browse ? 'all' : matches ? 'matches' : 'ask'}>{/* a new step starts at its top */}
         {browse ? (
           <>
             <h1>All thirteen groups</h1>

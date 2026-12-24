@@ -13,6 +13,11 @@ type Phase = 'idle' | 'asking' | 'count' | 'live' | 'working' | 'done';
 const CELLS = buildVoiceCells();
 const save = (blob: Blob, name: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 
+/** Captions fill one line and then start a fresh one, so words never slide sideways while being read. */
+const captionLine = (text: string) => {
+  let line = ''; for (const w of text.split(' ')) line = line && line.length + w.length > 40 ? w : `${line} ${w}`.trim(); return line;
+};
+
 export function Speak() {
   const { world } = useWorld();
   const [phase, setPhase] = useState<Phase>('idle');
@@ -127,8 +132,8 @@ export function Speak() {
   return (
     <div className={`booth ${phase}`}>
       <div className="topic">
-        {phase === 'count' ? <p className="count" aria-live="assertive">{count}</p> : <h1 ref={title} data-t={topic}><span>{topic}</span></h1>}
-        {phase === 'live' && <p className="said" aria-hidden="true">{text.split(' ').slice(-14).join(' ')}</p>}
+        {phase === 'count' ? <p className="count" aria-live="assertive">{count}</p> : <h1 ref={title}>{topic}</h1>}
+        {phase === 'live' && <p className="said" aria-hidden="true">{captionLine(text)}</p>}
       </div>
       <div className="controls panel" data-ui>
         {phase === 'idle' && (<>

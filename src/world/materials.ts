@@ -46,7 +46,7 @@ export function stoneMaterial(shared: SharedUniforms, light: THREE.Texture) {
         float ring = (max(abs(vW.x), abs(vW.z)) - 7.) / 2.7 + 1.;
         float v = vW.y < 21.7 ? voiceAt(ring) : voiceAt(9.);
         vec3 li = bk.r * uSky * 1.35 + bk.g * uSunTint * vec3(1.25,.72,.6) * uBounce * 2.2
-                + bk.b * vec3(1.,.52,.2) * (uLamp + v*2.6) * 1.5;
+                + bk.b * vec3(1.,.52,.2) * (uLamp + v*.9) * 1.5;
         reflectedLight.indirectDiffuse = diffuseColor.rgb * li;
         totalEmissiveRadiance += band * v * vec3(1.,.5,.1) * .95;`);
   };
@@ -81,7 +81,7 @@ export function crowdMaterial(shared: SharedUniforms) {
         diffuseColor.rgb = mix(other, vDye, step(.5, vColor.r)) ;`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         float open = mix(.32, 1., clamp(vRing/8., 0., 1.)) * vColor.b;
-        reflectedLight.indirectDiffuse = diffuseColor.rgb * open * (uSky*1.1 + uSunTint*vec3(1.,.6,.5)*uBounce*.35 + vec3(1.,.5,.18)*(uLamp*(vRing < 0. ? 1.1 : .2) + voiceAt(vRing+1.)*1.3));`);
+        reflectedLight.indirectDiffuse = diffuseColor.rgb * open * (uSky*1.1 + uSunTint*vec3(1.,.6,.5)*uBounce*.35 + vec3(1.,.5,.18)*(uLamp*(vRing < 0. ? 1.1 : .2) + voiceAt(vRing+1.)*.5));`);
   };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = patch;

@@ -17,4 +17,4 @@ npm run build && npx vite preview --port 4173
 ```bash
 for i in 0 1 2 3; do node tools/record.cjs http://localhost:4173/ out $i & done; wait
 ```
-Then join the frames with ffmpeg (20 frames a second). A live screen recording with your own voice is stronger if you have time.
+Then join the frames with ffmpeg (24 frames a second, with the caption strips from `caps.txt` stacked underneath). A live screen recording with your own voice is stronger if you have time.
