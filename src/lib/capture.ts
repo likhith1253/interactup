@@ -23,11 +23,12 @@ export async function listen(lang: Lang, h: Handlers): Promise<Session> {
 
   let text = '', on = true, rec: Recog | null = null; const Ctor = RecogCtor();
   if (Ctor) {
-    let done = ''; rec = new Ctor(); rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; rec.continuous = rec.interimResults = true;
+    let done = '', tries = 0, began = 0; rec = new Ctor(); rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; rec.continuous = rec.interimResults = true;
     rec.onresult = (e) => { text = `${done} ${Array.from(e.results).map((r) => r[0].transcript).join(' ')}`.trim(); h.onText(text); };
     rec.onerror = () => {};
-    rec.onend = () => { if (on) { done = text; try { rec!.start(); } catch { /* already restarting */ } } };
-    try { rec.start(); } catch { rec = null; }
+    // Chrome ends a session after a long pause, so restart it, but give up if it keeps failing (some phones share one mic).
+    rec.onend = () => { if (!on) return; done = text; tries = performance.now() - began < 1500 ? tries + 1 : 0; if (tries > 2) return; began = performance.now(); try { rec!.start(); } catch { /* already restarting */ } };
+    began = performance.now(); try { rec.start(); } catch { rec = null; }
   }
   const chunks: Blob[] = []; let mr: MediaRecorder | null = null;
   try { mr = new MediaRecorder(stream); mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); }; mr.start(); } catch { mr = null; }
