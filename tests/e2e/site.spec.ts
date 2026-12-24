@@ -30,6 +30,14 @@ test('a spoken take is heard, scored, saved and exported', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
+test('a take started before the 3D has loaded still finishes', async ({ page }) => {
+  let release = () => {}; const gate = new Promise<void>((ok) => { release = ok; });
+  await page.route('**/*.glb', async (r) => { await gate; await r.continue(); });
+  await page.goto('/#/speak'); await page.getByRole('button', { name: 'Watch a sample' }).click(); await expect(page.locator('.booth.live')).toBeVisible();
+  release(); await ready(page); await page.waitForTimeout(3000);
+  await page.getByRole('button', { name: 'Finish now' }).click(); await expect(page.locator('.score strong')).toBeVisible();
+});
+
 test('a blocked microphone explains itself and leaves a way on', async ({ page }) => {
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
   await page.goto('/#/speak'); await page.getByRole('button', { name: 'Start speaking' }).click();

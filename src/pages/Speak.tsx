@@ -29,20 +29,23 @@ export function Speak() {
   const [log, setLog] = useState<Entry[]>(readLog);
   const [card, setCard] = useState<string | null>(null);
   const session = useRef<Session | null>(null), frames = useRef<Frame[]>([]), levels = useRef<number[]>([]), title = useRef<HTMLHeadingElement>(null);
+  const live = useRef(world); useEffect(() => { live.current = world; if (world && levels.current.length) { world.clearPrint(); levels.current.forEach((l, i) => world.setCell(i, l, 0.35)); } }, [world]);
   const run = useRef(0), stopEcho = useRef<(() => void) | null>(null), finishing = useRef(false), head = useRef<HTMLHeadingElement>(null);
 
-  const quiet = useCallback(() => { if (world) world.bus.level = 0; title.current?.style.removeProperty('--v'); }, [world]);
-  useEffect(() => () => { run.current++; session.current?.cancel(); stopEcho.current?.(); if (world) { world.bus.level = 0; world.hidePrint(); world.setAside(false); } }, [world]);
+  const quiet = useCallback(() => { if (live.current) live.current.bus.level = 0; title.current?.style.removeProperty('--v'); }, []);
+  // The take ends only when the page is left. The 3D world may arrive mid-take, and must not cancel it.
+  useEffect(() => () => { run.current++; session.current?.cancel(); stopEcho.current?.(); }, []);
+  useEffect(() => () => { if (world) { world.bus.level = 0; world.hidePrint(); world.setAside(false); } }, [world]);
   useEffect(() => { world?.setAside(phase === 'done'); if (phase === 'done') head.current?.focus(); }, [phase, world]);
 
   const onFrame = useCallback((f: Frame) => {
     if (f.t > LENGTH) return;
     frames.current.push(f); const l = loudness(f.rms);
-    if (world) world.bus.level = l;
+    const w = live.current; if (w) w.bus.level = l;
     title.current?.style.setProperty('--v', l.toFixed(3));
     const i = Math.floor((f.t / LENGTH) * CELLS.length), from = levels.current.length;
-    for (let k = from; k <= i && k < CELLS.length; k++) { levels.current[k] = l; world?.setCell(k, l, pitchTone(f.pitch)); }
-  }, [world]);
+    for (let k = from; k <= i && k < CELLS.length; k++) { levels.current[k] = l; w?.setCell(k, l, pitchTone(f.pitch)); }
+  }, []);
 
   const finish = useCallback(async (asSample: boolean, about: string) => {
     if (finishing.current || !session.current) return; finishing.current = true;
@@ -56,7 +59,7 @@ export function Speak() {
 
   const begin = async (asSample: boolean) => {
     const id = ++run.current; stopEcho.current?.(); finishing.current = false; setError(''); setSample(asSample); setReport(null); setText(''); setCard(null); setAudio(null); frames.current = []; levels.current = []; world?.clearPrint();
-    let live = false; const h = { onFrame: (f: Frame) => { if (live) onFrame(f); }, onText: (t: string) => { if (live) setText(t); } };
+    let on = false; const h = { onFrame: (f: Frame) => { if (on) onFrame(f); }, onText: (t: string) => { if (on) setText(t); } };
     const about = asSample ? 'The best teacher you had outside a classroom' : topic; setTopic(about);
     try {
       if (!asSample) { setPhase('asking'); // ask first, so the countdown never runs behind a permission prompt
@@ -66,7 +69,7 @@ export function Speak() {
       for (const n of [3, 2, 1]) { setCount(n); await new Promise((ok) => setTimeout(ok, 750)); if (id !== run.current) return; }
       const s = asSample ? playSample(h) : await listen(lang, h);
       if (id !== run.current) { s.cancel(); return; }
-      session.current = s; live = true; setLeft(LENGTH); setPhase('live');
+      session.current = s; on = true; setLeft(LENGTH); setPhase('live');
       const t0 = performance.now();
       const tick = setInterval(() => {
         if (id !== run.current || finishing.current) { clearInterval(tick); return; }

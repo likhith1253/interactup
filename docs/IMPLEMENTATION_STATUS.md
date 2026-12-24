@@ -9,8 +9,9 @@ Home climb, speaking stage (live microphone, sample, English and Hindi), report,
 ## Tested
 
 - 31 unit tests: pitch detection, pauses, fillers, scoring limits, all 75 quiz answers, brief text and link encoding, streaks, STL format, crowd and voice timing.
-- 11 browser tests on the production build, two of them on a phone profile. The speaking test feeds a voice-like audio file through Chromium's fake microphone.
-- Type check and lint are clean.
+- 12 browser tests on the production build, two of them on a phone profile. The speaking test feeds a voice-like audio file through Chromium's fake microphone.
+- Type check and lint are clean. An axe-core audit (WCAG 2.1 A and AA) finds no violations on any page at desktop or phone size.
+- Forty page changes leave the number of GPU geometries, textures and programs unchanged.
 
 ## Not tested
 
