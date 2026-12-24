@@ -22,8 +22,8 @@ Read on 24 December 2026 from the [official Unstop page](https://unstop.com/hack
 
 | Deliverable | Where it stands |
 |---|---|
-| Live website link | Build is ready; **needs deploying by you** (README, "Deploy") |
-| Source code link | This repository. **It is private: make it public or add the judges**, or put the files in Drive |
+| Live website link | https://interactup-beta.vercel.app |
+| Source code link | This public repository |
 | Walkthrough video | `docs/submission/walkthrough.mp4` (captions, narration and sample speech) |
 | Project documentation | `docs/submission/InteractUp-Nexus-Submission.docx` |
 | Tools and AI disclosure, in Word | Same document, section 6 |
