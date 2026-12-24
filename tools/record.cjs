@@ -10,9 +10,11 @@ const [base, out, part] = [process.argv[2], process.argv[3], +process.argv[4]]; 
   const start = ['home', 'speak', 'circles', 'partner'][part];
   await p.goto(`${base}#/${start}`);
   for (let i = 0; i < 400 && !(await p.evaluate(() => '__world' in window)); i++) { await p.clock.runFor(50); await new Promise((r) => setTimeout(r, 25)); }
+  await p.clock.pauseAt(new Date('2026-12-24T19:00:00+05:30')); // time now moves only when a frame is taken
   await p.evaluate(() => { const w = window.__world; w.start = () => {}; for (let i = 0; i < 8; i++) w.tick(3); w.frame(0.01); }); // from here we draw, not the page
   await p.addStyleTag({ content: `#cap{position:fixed;left:50%;bottom:0;translate:-50% 0;z-index:99;background:#06363a;color:#fff1dc;font-weight:650;font-size:19px;padding:9px 20px 6px;max-width:92vw;text-align:center}#cur{pointer-events:none;position:fixed;z-index:100;width:20px;height:20px;border-radius:50%;background:#f59b12;border:3px solid #06363a;translate:-50% -50%;left:70%;top:60%}*{transition:none!important}` });
   await p.evaluate(() => { for (const id of ['cap', 'cur']) { const d = document.createElement('div'); d.id = id; d.setAttribute('data-ui', ''); document.body.append(d); } });
+  if (part === 1) await p.addStyleTag({ content: '#cap{left:auto;right:28px;bottom:28px;translate:0;max-width:330px;text-align:left}' });
   let cx = W * 0.7, cy = H * 0.6;
   const shot = async () => { await p.clock.runFor(1000 / FPS); await p.evaluate((d) => window.__world.frame(d), 1 / FPS); await p.screenshot({ path: `${dir}/${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 }); };
   const say = (t) => { cap = t; return p.evaluate((t) => { const c = document.getElementById('cap'); c.textContent = t; c.style.display = t ? '' : 'none'; }, cap); };

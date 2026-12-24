@@ -95,7 +95,7 @@ input:not([type='range']), textarea, select { background: #fffaf1; border: 2px s
 .topic h1 { --v: 0; background: var(--ink); color: var(--paper); padding: 14px 24px 8px; font-size: clamp(27px, 3.7vw, 56px); max-width: 21em; display: grid; font-variation-settings: 'wdth' 125; }
 /* a hidden full-width copy holds the box still while the live copy stretches with the voice */
 .topic h1::before { content: attr(data-t) / ''; visibility: hidden; grid-area: 1 / 1; } .topic h1 span { grid-area: 1 / 1; align-self: center; font-variation-settings: 'wdth' calc(82 + var(--v) * 43); transition: font-variation-settings 0.09s linear; }
-.count { color: var(--paper); font-size: clamp(120px, 24vh, 240px); font-weight: 800; font-variation-settings: 'wdth' 125; line-height: 0.9; max-width: none; text-shadow: 0 4px 0 var(--rose); }
+.topic .count { color: var(--paper); font-size: clamp(120px, 24vh, 240px); font-weight: 800; font-variation-settings: 'wdth' 125; line-height: 0.9; max-width: none; text-shadow: 0 4px 0 var(--rose); }
 .said { background: var(--paper); padding: 7px 14px 4px; font-weight: 600; max-width: 46ch; } .said:empty { display: none; }
 .live { justify-content: space-between; } .clock { font-size: 54px; line-height: 0.9; font-variation-settings: 'wdth' 88; min-width: 1.4em; font-variant-numeric: tabular-nums; }
 .booth.live .panel, .booth.count .panel { width: min(470px, 100%); } .row.live .btn { white-space: nowrap; } .row.live { flex-wrap: nowrap; padding-right: 28px; }
