@@ -1,3 +1,4 @@
+import { SAMPLE_PITCH, SAMPLE_RMS, SAMPLE_WORDS } from '../data/sample';
 /** Everything the speaking score is made of. Pure functions: no browser APIs, fully unit-tested. */
 export interface Frame { t: number; rms: number; pitch: number | null }
 export interface Pause { at: number; length: number }
@@ -98,11 +99,7 @@ export function analyse(frames: Frame[], transcript: string | null, duration: nu
 }
 
 /** A repeatable, clearly labelled sample so the stage can be tried without a microphone. */
-export const SAMPLE_TEXT = 'My grandmother never learned to read but she could hold a whole street with one story. She would start softly so that you had to lean in. Then she would stop. And you know in that silence everyone waited. I think that is what speaking is. It is not being loud. It is making people want the next sentence. So today I am going to borrow her trick and I am going to begin quietly.';
+export const SAMPLE_TEXT = SAMPLE_WORDS.map((w) => w[0]).join(' ');
 export function sampleFrame(t: number): Frame {
-  const phrase = 0.5 + 0.5 * Math.sin(t * 1.25 - 1.2), gap = (t % 5.3) > 4.55 || t < 0.4 ? 0 : 1;
-  const syll = Math.abs(Math.sin(t * 9.1)) * (0.6 + 0.4 * Math.sin(t * 2.7 + 1));
-  const arc = 0.35 + 0.65 * Math.min(1, t / 22);
-  const rms = gap * (0.012 + 0.15 * arc * syll * (0.35 + 0.65 * phrase));
-  return { t, rms, pitch: rms > 0.02 ? 150 + 75 * phrase * arc + 22 * Math.sin(t * 5) : null };
+  const i = Math.floor(t / 0.04); return { t, rms: (SAMPLE_RMS[i] ?? 0) / 1000, pitch: SAMPLE_PITCH[i] || null };
 }

@@ -3,11 +3,11 @@ import * as THREE from 'three';
 export interface SharedUniforms {
   [k: string]: THREE.IUniform;
   uVoice: { value: Float32Array }; uSky: { value: THREE.Color }; uSunTint: { value: THREE.Color };
-  uBounce: { value: number }; uLamp: { value: number }; uTime: { value: number }; uFill: { value: number };
+  uBounce: { value: number }; uLamp: { value: number }; uTime: { value: number }; uFill: { value: number }; uHush: { value: number };
 }
 export const makeShared = (rings: Float32Array): SharedUniforms => ({
   uVoice: { value: rings }, uSky: { value: new THREE.Color() }, uSunTint: { value: new THREE.Color() },
-  uBounce: { value: 1 }, uLamp: { value: 1 }, uTime: { value: 0 }, uFill: { value: 0 },
+  uBounce: { value: 1 }, uLamp: { value: 1 }, uTime: { value: 0 }, uFill: { value: 0 }, uHush: { value: 0 },
 });
 
 const VOICE = /* glsl */ `
@@ -53,21 +53,25 @@ export function stoneMaterial(shared: SharedUniforms, light: THREE.Texture) {
   return mat;
 }
 
-/** Crowd: garment dyed per instance; hops when the voice reaches its ring; appears as uFill passes its order. */
+/** Crowd: garment dyed per instance; leans in and nods while someone speaks; appears as uFill passes its order. */
 export function crowdMaterial(shared: SharedUniforms) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const patch = (s: { uniforms: Record<string, THREE.IUniform>; vertexShader: string }) => {
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${VOICE}
-        attribute vec3 aDye; attribute vec4 aWho; uniform float uTime, uFill; varying vec3 vDye; varying float vSkin; varying float vRing;`)
+        attribute vec3 aDye; attribute vec4 aWho; attribute vec2 aBend; uniform float uTime, uFill, uHush; varying vec3 vDye; varying float vSkin; varying float vRing;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         float here = smoothstep(aWho.y - .03, aWho.y + .012, uFill);
-        float v = voiceAt(aWho.x + 1.);
-        float hop = v * (.35 + aWho.z) * .42 * abs(sin(uTime*(7.+aWho.z*4.) + aWho.z*20.));
-        float sway = sin(uTime*(.7+aWho.z*.6) + aWho.z*40.) * .028 * max(position.y, 0.);
-        transformed.x += sway; transformed.z += v * .1 * position.y;
-        transformed *= here * (.94 + aWho.w*.16); transformed.y += hop - (1.-here)*.4;
+        // People listen the way people do: they breathe, lean in while someone speaks, and now and then nod. Nobody leaves their seat.
+        float id = aWho.z*40.;
+        float breath = sin(uTime*1.4 + id)*.007;
+        float lean = uHush*(.05 + aWho.z*.12) + sin(uTime*.23 + id)*.018;
+        float beat = pow(max(0., sin(uTime*(.45 + aWho.z*.3) + id*1.7)), 16.);
+        float nod = beat*(.5 + .5*sin(uTime*6. + id))*.3*uHush;
+        float look = sin(uTime*(.19 + aWho.z*.12) + id*2.3)*.09;
+        transformed.z += lean*aBend.x + nod*aBend.y + breath*aBend.x; transformed.y -= nod*.3*aBend.y; transformed.x += look*aBend.y;
+        transformed *= here * (.94 + aWho.w*.16); transformed.y -= (1.-here)*.4;
         vDye = aDye; vSkin = aWho.w; vRing = aWho.x;`);
   };
   mat.onBeforeCompile = (s) => {
@@ -81,7 +85,7 @@ export function crowdMaterial(shared: SharedUniforms) {
         diffuseColor.rgb = mix(other, vDye, step(.5, vColor.r)) ;`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         float open = mix(.32, 1., clamp(vRing/8., 0., 1.)) * vColor.b;
-        reflectedLight.indirectDiffuse = diffuseColor.rgb * open * (uSky*1.1 + uSunTint*vec3(1.,.6,.5)*uBounce*.35 + vec3(1.,.5,.18)*(uLamp*(vRing < 0. ? 1.1 : .2) + voiceAt(vRing+1.)*.5));`);
+        reflectedLight.indirectDiffuse = diffuseColor.rgb * open * (uSky*1.1 + uSunTint*vec3(1.,.6,.5)*uBounce*.35 + vec3(1.,.5,.18)*(uLamp*(vRing < 0. ? 1.1 : .2) + voiceAt(vRing+1.)*.3));`);
   };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = patch;

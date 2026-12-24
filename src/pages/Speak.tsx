@@ -3,6 +3,7 @@ import { useWorld } from '../world/useWorld';
 import { canTranscribe, listen, playEcho, playSample, type Lang, type Session } from '../lib/capture';
 import { analyse, loudness, pitchTone, type Frame, type Report } from '../lib/speech';
 import { addEntry, readLog, streak, type Entry } from '../lib/log';
+import { SAMPLE_SECONDS } from '../data/sample';
 import { nextTopic } from '../data/topics';
 import { shareCard } from '../lib/card';
 import { toSTL } from '../lib/stl';
@@ -72,14 +73,14 @@ export function Speak() {
       if (id !== run.current) return;
       setPhase('count');
       for (const n of [3, 2, 1]) { setCount(n); await new Promise((ok) => setTimeout(ok, 750)); if (id !== run.current) return; }
-      const s = asSample ? playSample(h) : await listen(lang, h);
+      const s = await (asSample ? playSample(h) : listen(lang, h));
       if (id !== run.current) { s.cancel(); return; }
       session.current = s; on = true; setLeft(LENGTH); setPhase('live');
       const t0 = performance.now();
       const tick = setInterval(() => {
         if (id !== run.current || finishing.current) { clearInterval(tick); return; }
         const rest = LENGTH - (performance.now() - t0) / 1000; setLeft(Math.max(0, Math.ceil(rest)));
-        if (rest <= 0) { clearInterval(tick); void finish(asSample, about); }
+        if (rest <= 0 || (asSample && LENGTH - rest >= SAMPLE_SECONDS)) { clearInterval(tick); void finish(asSample, about); }
       }, 200);
     } catch (e) {
       if (id !== run.current) return;

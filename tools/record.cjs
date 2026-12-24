@@ -1,7 +1,7 @@
 // Records the walkthrough frame by frame with a virtual clock, so it is smooth on any machine.
-// node tools/record.cjs <base-url> <out-dir> <part 0..3> ; see docs/DEMO_GUIDE.md
+// node tools/record.cjs <base-url> <out-dir> <part 0..3> [first frame to draw, so stretches can be recorded side by side] ; see docs/DEMO_GUIDE.md
 const { chromium } = require('playwright'); const fs = require('fs');
-const [base, out, part] = [process.argv[2], process.argv[3], +process.argv[4]]; const FPS = 24, W = 1280, H = 640;
+const [base, out, part] = [process.argv[2], process.argv[3], +process.argv[4]]; const FROM = +(process.argv[5] ?? 0); const FPS = 24, W = 1280, H = 640;
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1.5 }); p.on('pageerror', (e) => console.log('ERR', e.message));
@@ -15,7 +15,7 @@ const [base, out, part] = [process.argv[2], process.argv[3], +process.argv[4]]; 
   await p.addStyleTag({ content: `#cur{pointer-events:none;position:fixed;z-index:100;width:20px;height:20px;border-radius:50%;background:#f59b12;border:3px solid #06363a;translate:-50% -50%;left:70%;top:55%}*{transition:none!important;scrollbar-width:none!important}` });
   await p.evaluate(() => { const d = document.createElement('div'); d.id = 'cur'; d.setAttribute('data-ui', ''); document.body.append(d); });
   let cx = W * 0.7, cy = H * 0.6;
-  const shot = async () => { await p.clock.runFor(1000 / FPS); await p.evaluate((d) => window.__world.frame(d), 1 / FPS); await p.screenshot({ path: `${dir}/${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 }); };
+  const shot = async () => { await p.clock.runFor(1000 / FPS); if (n < FROM) { await p.evaluate((d) => window.__world.tick(d), 1 / FPS); n++; return; } await p.evaluate((d) => window.__world.frame(d), 1 / FPS); await p.screenshot({ path: `${dir}/${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 }); };
   // Captions go on their own strip under the page, so they never cover the site.
   const strip = await b.newPage({ viewport: { width: W, height: 80 }, deviceScaleFactor: 1.5 }); const caps = [];
   const say = async (t) => { cap = t; caps.push([n, t]); };
@@ -48,10 +48,12 @@ duration ${((caps[i + 1]?.[0] ?? n) - caps[i][0]) / FPS}
     await say('And at the top, the whole community in one view.'); await scroll(5, 3.4); await hold(2);
   }
   if (part === 1) {
-    await say('The 30-second stage, here with the built-in sample speech.'); await hold(1.2); await click('text=Watch a sample');
-    await hold(2.5); await say('The voice travels outward, ring by ring, through the water and the crowd.'); await hold(9);
-    await say('Loudness becomes height, pitch becomes colour, silence stays open water.'); await hold(9); await say('Pauses count too: they leave gaps you can see.'); await hold(5);
-    await click('text=Finish now'); for (let i = 0; i < 60 && !(await p.locator('.score').count()); i++) { await p.clock.runFor(50); await new Promise((r) => setTimeout(r, 20)); }
+    await say('The 30-second stage, here with the built-in sample speech.'); await hold(1.9); await click('text=Watch a sample');
+    for (let i = 0; i < 96 && !(await p.getByText('Sample speech playing').count()); i++) await hold(1 / FPS);
+    fs.writeFileSync(`${dir}/speech.txt`, String((n - 1) / FPS)); await hold(1);
+    await say('The voice travels outward, ring by ring, through the water.'); await hold(8);
+    await say('Loudness becomes height, pitch becomes colour, silence stays open water.'); await hold(9); await say('Pauses count too: they leave gaps you can see.');
+    for (let i = 0; i < 260 && !(await p.locator('.score').count()); i++) { await hold(1 / FPS); await new Promise((r) => setTimeout(r, 5)); }
     await say('Pace, pauses, pitch range and filler words, measured in the browser, with specific advice.'); await hold(4.5);
     await say('Keep the voiceprint as a picture, or as a file for a 3D printer.'); await go('text=Save as picture'); await p.locator('text=Save as picture').click(); await hold(0.6); await p.locator('.card').scrollIntoViewIfNeeded().catch(() => {}); await hold(3);
   }

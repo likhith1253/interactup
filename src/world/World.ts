@@ -190,6 +190,10 @@ export class World {
     const add = (name: string, list: Seat[], dye?: string, scale = 1) => {
       const src = geo.get(name)!, g = src.g.clone(), n = list.length;
       const d = new Float32Array(n * 3), w = new Float32Array(n * 4);
+      // How far each point sits above the hips and above the neck, so bodies bend there and feet stay put.
+      const at = g.getAttribute('position'), bend = new Float32Array(at.count * 2), v = new THREE.Vector3(), unit = src.m.getMaxScaleOnAxis(), [hip, neck] = name.startsWith('sit') ? [0.05, 0.72] : [0.8, 1.44];
+      for (let i = 0; i < at.count; i++) { const y = v.fromBufferAttribute(at, i).applyMatrix4(src.m).y; bend[i * 2] = Math.max(0, y - hip) / unit; bend[i * 2 + 1] = Math.max(0, y - neck) / unit; }
+      g.setAttribute('aBend', new THREE.BufferAttribute(bend, 2));
       const mesh = new THREE.InstancedMesh(g, mat, n);
       list.forEach((s, i) => {
         m.compose(new THREE.Vector3(s.x, s.y, s.z), q.setFromAxisAngle(up, s.rot), new THREE.Vector3(scale, scale, scale)).multiply(src.m); mesh.setMatrixAt(i, m);
@@ -304,7 +308,7 @@ export class World {
   private v = new THREE.Vector3(); private o = new THREE.Object3D();
   private tick(dt: number) {
     const u = this.shared; if (!this.still) u.uTime.value += Math.min(dt, 0.1); else u.uTime.value += this.bus.level > 0.05 ? dt * 0.4 : 0;
-    this.bus.tick(dt);
+    this.bus.tick(dt); const hush = u.uHush, to = this.bus.level > 0.12 ? 1 : 0; hush.value += (to - hush.value) * Math.min(1, dt * (to ? 0.9 : 0.3)); // attention builds and fades slowly
     const s = this.shot(), k = this.still ? 1 : 1 - Math.exp(-dt * (this.route === 'home' ? 4.2 : 2.1));
     this.pos.lerp(this.v.set(...s.p), k); this.look.lerp(this.v.set(...s.t), k);
     this.day += (s.day - this.day) * k;

@@ -1,4 +1,5 @@
-import { detectPitch, sampleFrame, SAMPLE_TEXT, type Frame } from './speech';
+import { SAMPLE_SECONDS, SAMPLE_WORDS } from '../data/sample';
+import { detectPitch, sampleFrame, type Frame } from './speech';
 
 export type Lang = 'en' | 'hi';
 interface Result { transcript: string | null; audio: Blob | null; duration: number }
@@ -44,10 +45,15 @@ export async function listen(lang: Lang, h: Handlers): Promise<Session> {
   };
 }
 
-export function playSample(h: Handlers): Session {
-  const t0 = performance.now(), words = SAMPLE_TEXT.split(' ');
-  const timer = setInterval(() => { const t = (performance.now() - t0) / 1000; h.onFrame(sampleFrame(t)); h.onText(words.slice(0, Math.floor((t / 29) * words.length)).join(' ')); }, 40);
-  return { cancel: () => clearInterval(timer), async stop() { clearInterval(timer); const d = (performance.now() - t0) / 1000; return { transcript: words.slice(0, Math.ceil((d / 29) * words.length)).join(' '), audio: null, duration: d }; } };
+/** The sample is heard as well as seen. If sound cannot start, it still plays silently. */
+export async function playSample(h: Handlers): Promise<Session> {
+  const voice = new Audio('./sample.mp3');
+  await Promise.race([voice.play().catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
+  const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
+  const said = (t: number) => SAMPLE_WORDS.filter((w) => w[1] <= t).map((w) => w[0]).join(' ');
+  const timer = setInterval(() => { const t = now(); h.onFrame(sampleFrame(t)); h.onText(said(t)); }, 40);
+  const end = () => { clearInterval(timer); voice.pause(); };
+  return { cancel: end, async stop() { end(); return { transcript: said(now()), audio: null, duration: Math.min(now(), SAMPLE_SECONDS) }; } };
 }
 
 /** Plays a take back through a synthesised stone-well reverb; reports level so the crowd reacts again. */

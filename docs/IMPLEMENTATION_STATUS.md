@@ -30,3 +30,4 @@ Home climb, speaking stage (live microphone, sample, English and Hindi), report,
 ## Next, if InteractUp adopts it
 
 Connect live announcements and events, bring certificate checks in, add more languages, and let a chapter host a shared stage.
+- The sample speech (`public/sample.mp3`) and the video narration are synthetic voices made with Kokoro 82M (Apache 2.0). The sample's score is measured from that audio, not from a person.

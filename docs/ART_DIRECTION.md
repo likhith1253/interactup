@@ -25,7 +25,8 @@
 | Element | What it tells you |
 |---|---|
 | Crowd | On the partner page, one figure per student in your brief (up to the number of seats). On the home page, it fills as you climb |
-| Ripples, lamps, hopping figures | Your live loudness, reaching each ring 0.13 s after the one below |
+| Ripples and lamps | Your live loudness, reaching each ring 0.13 s after the one below |
+| The audience leans in and nods | Someone has been speaking for a few seconds |
 | Voiceprint blocks | Time runs outward, height is loudness, colour is pitch, open water is silence |
 | Kites | The thirteen InteractUp groups, coloured by strand; matches fly closer |
 | Depth gauge | How far you have climbed |

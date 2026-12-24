@@ -26,7 +26,7 @@ React pages ──calls──▶ World (three.js class) ◀── models + light
 
 - `World.ts` owns the canvas for the whole visit. Pages call `setScene`, `setClimb`, `setPicks`, `setHeadcount`.
 - **Lighting.** `materials.ts` recombines the baked channels: `sky × R + bounce × G + lamps × B`, plus one live sun with a shadow map. The sun moves with the time of day; its bounce was baked for one position, which is an approximation. The shadow map is redrawn only when the sun or crowd changes.
-- **Crowd.** Up to about 800 people in five instanced meshes; hop, sway and arrival happen in the vertex shader.
+- **Crowd.** Up to about 800 people in five instanced meshes; breathing, leaning in, nods and arrival happen in the vertex shader. Nobody leaves their seat.
 - **Voice.** `VoiceBus.ts` keeps a short history of loudness. Ring *n* reads it *n* × 0.13 s in the past. Stone, crowd and water all read the same twelve numbers.
 - **Budget for integrated graphics.** Pixel ratio capped at 1.5 and lowered after sustained slow frames; phones get half the crowd, a smaller lightmap, reflection and shadow map; hidden tabs stop drawing. About 40 draw calls or fewer.
 - **Fallback.** Without WebGL 2, or if loading fails, the pages run over a still picture. With "reduce motion" on, drift and easing stop.
