@@ -22,10 +22,10 @@ export function Home() {
       const raw = Math.min(1, Math.max(0, (y - mid[i]) / (mid[i + 1] - mid[i]))), f = raw * raw * (3 - 2 * raw);
       const p = (i + f) / (mid.length - 1);
       world?.setClimb(p); root.current!.style.setProperty('--p', p.toFixed(4));
-      // A panel fades before it can slide under the header. Panels taller than the screen are left alone.
+      // A panel fades before it can slide under the header. It is always solid when centred. Panels taller than the screen are left alone.
       for (const e of root.current!.querySelectorAll<HTMLElement>('.panel, .hero > div')) {
         const r = e.getBoundingClientRect();
-        e.style.opacity = r.height > innerHeight - 90 ? '' : String(Math.min(1, Math.max(0, 1 - (100 - r.top) / 60)));
+        e.style.opacity = r.height > innerHeight - 90 ? '' : String(Math.min(1, Math.max(0, 1 - (Math.min(100, (innerHeight - r.height) / 2 - 8) - r.top) / 50)));
       }
       const g = gauge.current; if (!g) return;
       g.style.setProperty('--p', String(p));

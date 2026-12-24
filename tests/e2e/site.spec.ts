@@ -17,6 +17,14 @@ test('scrolling climbs the well', async ({ page }) => {
   await page.evaluate(() => scrollTo(0, 1e6)); await expect(page.locator('.gauge span')).toHaveText('Ground level');
 });
 
+test('every home panel is solid when centred', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 }); await page.goto('/'); const n = await page.locator('section .panel').count(); expect(n).toBeGreaterThan(3);
+  for (let i = 0; i < n; i++) {
+    const p = page.locator('section .panel').nth(i); await p.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => p.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+  }
+});
+
 test('a spoken take is heard, scored, saved and exported', async ({ page }) => {
   const bad = watch(page); await page.goto('/#/speak'); await ready(page);
   await page.getByRole('button', { name: 'Start speaking' }).click(); await expect(page.locator('.booth.live')).toBeVisible({ timeout: 15_000 });

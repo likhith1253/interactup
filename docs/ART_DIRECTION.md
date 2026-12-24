@@ -14,7 +14,7 @@
 ## System
 
 - **Colour by role.** Rose stone `#CC4238`-ish is structure. Deep teal `#06363A` is water, depth and ink. Marigold `#F59B12` is people and voice. Cream `#FFF1DC` is anything you read. Crimson `#A11D33` is anything you press.
-- **Type.** Anek Latin, a variable face from the Indian foundry Ek Type. Its width axis is used as a voice: headlines are wide, numbers narrow, and the topic on the stage widens with your loudness.
+- **Type.** Anek Latin, a variable face from the Indian foundry Ek Type. Its width axis is used as a voice: headlines are wide, numbers narrow. The topic on the stage used to widen with your loudness, but it was hard to read, so the words now hold still and a gold line under them follows your voice.
 - **Shape.** Square corners, and one stair-cut corner on every panel, taken from the well's own steps.
 - **Light.** Time of day follows height: lamps before dawn at the water, full morning at the rim. Speaking happens at dusk so the voice can be seen as light.
 - **Camera.** It climbs, never teleports. Each page has one fixed view and the camera travels between them. The subject is shifted off-centre to leave room for words.

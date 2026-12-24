@@ -106,7 +106,7 @@ Research date: 24 December 2026. It was a short, time-boxed pass.
 - https://variabletime.pointer.click/
 - Compelling because: it treats sound as a designed control for type.
 - Documented: volume, pitch or clarity drives any parameter, with chosen input range, output range and smoothing. Movement can be recorded to keyframes.
-- We adapt: volume drives Anek's width axis with explicit input range, output range and smoothing. The recorded envelope can replay the headline.
+- We adapt: volume drives Anek's width axis with explicit input range, output range and smoothing. (Dropped after review: moving words were hard to read, so a line under the topic moves instead.)
 
 **17. Anek, Ek Type**
 - https://github.com/EkType/Anek
