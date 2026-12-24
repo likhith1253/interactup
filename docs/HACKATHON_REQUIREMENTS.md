@@ -24,7 +24,7 @@ Read on 24 December 2026 from the [official Unstop page](https://unstop.com/hack
 |---|---|
 | Live website link | Build is ready; **needs deploying by you** (README, "Deploy") |
 | Source code link | This repository. **It is private: make it public or add the judges**, or put the files in Drive |
-| Walkthrough video | `docs/submission/walkthrough.mp4` (captions, no voice-over) |
+| Walkthrough video | `docs/submission/walkthrough.mp4` (captions, narration and sample speech) |
 | Project documentation | `docs/submission/InteractUp-Nexus-Submission.docx` |
 | Tools and AI disclosure, in Word | Same document, section 6 |
 | One .docx holding all links | Same document; **the links and team details are yours to fill in** |
